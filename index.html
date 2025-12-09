@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Focus Jail</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'VT323', monospace;
+        background-color: #0f172a; /* Slate 900 */
+        color: #e2e8f0; /* Slate 200 */
+        overflow-x: hidden;
+      }
+      .pixel-borders {
+        box-shadow: 
+          -4px 0 0 0 #0f172a,
+          4px 0 0 0 #0f172a,
+          0 -4px 0 0 #0f172a,
+          0 4px 0 0 #0f172a,
+          0 0 0 4px #94a3b8; /* Border color */
+        margin: 4px;
+      }
+      
+      .image-pixelated {
+        image-rendering: pixelated;
+      }
+
+      /* Custom scrollbar for retro feel */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1e293b; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d97706; 
+        border-radius: 2px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #b45309; 
+      }
+
+      /* PIXEL ART ANIMATIONS */
+      
+      /* Idle: Slow breathing */
+      @keyframes pixel-idle {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-1px); }
+      }
+      .animate-pixel-idle {
+        animation: pixel-idle 2s infinite steps(2);
+      }
+
+      /* Work: Rhythmic bobbing */
+      @keyframes pixel-work {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(1px); }
+      }
+      .animate-pixel-work {
+        animation: pixel-work 0.8s infinite steps(2);
+      }
+
+      /* Stress: Faster bobbing */
+      .animate-pixel-stress {
+        animation: pixel-work 0.4s infinite steps(2);
+      }
+
+      /* Panic: Shaking */
+      @keyframes pixel-shake {
+        0% { transform: translate(1px, 1px) rotate(0deg); }
+        10% { transform: translate(-1px, -2px) rotate(-1deg); }
+        20% { transform: translate(-3px, 0px) rotate(1deg); }
+        30% { transform: translate(3px, 2px) rotate(0deg); }
+        40% { transform: translate(1px, -1px) rotate(1deg); }
+        50% { transform: translate(-1px, 2px) rotate(-1deg); }
+        60% { transform: translate(-3px, 1px) rotate(0deg); }
+        70% { transform: translate(3px, 1px) rotate(-1deg); }
+        80% { transform: translate(-1px, -1px) rotate(1deg); }
+        90% { transform: translate(1px, 2px) rotate(0deg); }
+        100% { transform: translate(1px, -2px) rotate(-1deg); }
+      }
+      .animate-pixel-panic {
+        animation: pixel-shake 0.5s infinite;
+      }
+
+      /* Victory: Jumping */
+      @keyframes pixel-jump {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+      }
+      .animate-pixel-jump {
+        animation: pixel-jump 0.6s infinite steps(2);
+      }
+      
+      /* Digging: Tool Swing */
+      @keyframes pixel-dig {
+        0% { transform: rotate(0deg) translateY(0); }
+        25% { transform: rotate(-30deg) translateY(-2px); }
+        50% { transform: rotate(45deg) translateY(2px); }
+        70% { transform: rotate(45deg) translateY(2px); }
+        100% { transform: rotate(0deg) translateY(0); }
+      }
+      .animate-pixel-dig {
+        animation: pixel-dig 1.2s infinite steps(4);
+        transform-box: fill-box;
+        transform-origin: bottom right;
+      }
+
+      /* Sweat Drop */
+      @keyframes sweat-drop {
+        0% { transform: translateY(0); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: translateY(3px); opacity: 0; }
+      }
+      .animate-sweat {
+        animation: sweat-drop 1s infinite steps(4);
+      }
+      .animate-sweat-fast {
+        animation: sweat-drop 0.5s infinite steps(4);
+      }
+
+      /* Hammer Smash Animation */
+      @keyframes hammer-smash {
+        0% { transform: rotate(0deg) translate(0, 0); opacity: 0; }
+        10% { opacity: 1; transform: rotate(-45deg) translate(-10px, -10px); }
+        50% { transform: rotate(45deg) translate(5px, 15px) scale(1.2); } /* Impact */
+        80% { transform: rotate(0deg) translate(0, 0) scale(1); opacity: 1; }
+        100% { transform: rotate(0deg) translate(0, 0); opacity: 0; }
+      }
+      .animate-hammer {
+        animation: hammer-smash 0.5s ease-out forwards;
+      }
+
+      /* Eye Roll Animation (Clockwise) */
+      @keyframes pixel-eye-roll {
+        0% { transform: translate(0, 0); }           /* Top-Right (Start) */
+        25% { transform: translate(0, 1px); }        /* Bottom-Right */
+        50% { transform: translate(-1px, 1px); }     /* Bottom-Left */
+        75% { transform: translate(-1px, 0); }       /* Top-Left */
+        100% { transform: translate(0, 0); }         /* Back to Start */
+      }
+      .animate-eye-roll {
+        animation: pixel-eye-roll 3s infinite steps(1);
+        transform-box: fill-box;
+      }
+
+      /* Pet Scurry - Perimeter Search */
+      @keyframes pixel-scurry {
+        0% { transform: translateX(0) scaleX(1); }
+        15% { transform: translateX(0) scaleX(1); }
+        20% { transform: translateX(0) scaleX(-1); } /* Turn Left */
+        45% { transform: translateX(-16px) scaleX(-1); } /* Run Left to other side */
+        55% { transform: translateX(-16px) scaleX(-1); } /* Pause Left */
+        60% { transform: translateX(-16px) scaleX(1); } /* Turn Right */
+        85% { transform: translateX(0) scaleX(1); } /* Run Right back to start */
+        100% { transform: translateX(0) scaleX(1); }
+      }
+      .animate-pixel-scurry {
+        /* Use linear for smooth motion */
+        animation: pixel-scurry 12s infinite linear;
+        transform-box: fill-box;
+        transform-origin: center bottom;
+      }
+      
+      /* Pet Rock Roll */
+      @keyframes pixel-roll {
+        0% { transform: translateX(0) rotate(0deg); }
+        45% { transform: translateX(-14px) rotate(-360deg); } /* Roll Left */
+        55% { transform: translateX(-14px) rotate(-360deg); } /* Pause */
+        100% { transform: translateX(0) rotate(0deg); } /* Roll Right */
+      }
+      .animate-pixel-roll {
+        animation: pixel-roll 8s infinite ease-in-out;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      /* Flashlight Sweep for Warden */
+      @keyframes flashlight-sweep {
+        0% { transform: rotate(-45deg) translateX(-200%); opacity: 0; }
+        10% { opacity: 0.6; }
+        50% { transform: rotate(45deg) translateX(200%); opacity: 0.6; }
+        100% { transform: rotate(45deg) translateX(200%); opacity: 0; }
+      }
+      .animate-flashlight {
+        animation: flashlight-sweep 4s ease-in-out infinite;
+      }
+
+      /* Smooth Page Transition - Slide from Right */
+      @keyframes page-slide-enter {
+        0% { 
+          opacity: 0; 
+          transform: translateX(40px) scale(0.98); 
+        }
+        100% { 
+          opacity: 1; 
+          transform: translateX(0) scale(1); 
+        }
+      }
+      
+      .animate-page {
+        /* Slower, smoother bezier curve */
+        animation: page-slide-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+
+      /* Sun Beams for Cell Window */
+      @keyframes sun-beams {
+        0% { opacity: 0.3; transform: skewX(-20deg) translateX(0); }
+        50% { opacity: 0.5; transform: skewX(-20deg) translateX(5px); }
+        100% { opacity: 0.3; transform: skewX(-20deg) translateX(0); }
+      }
+      .animate-sun-beams {
+        animation: sun-beams 8s infinite ease-in-out;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
